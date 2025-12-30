@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Supplier Management</title>
+    <link rel="stylesheet" href="suppliers.css">
+</head>
+<body>
+
+<div class="container">
+    <h2>Supplier Management</h2>
+
+    <input type="text" id="name" placeholder="Supplier Name" required>
+    <input type="text" id="contact" placeholder="Contact Details" required>
+
+    <button onclick="addSupplier()">Add Supplier</button>
+
+    <h3>Supplier List</h3>
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Contact</th>
+            <th>Action</th>
+        </tr>
+        </thead>
+        <tbody id="supplierTable"></tbody>
+    </table>
+</div>
+
+<script>
+    const apiUrl = "http://localhost:8082/suppliers";
+
+    function loadSuppliers() {
+        fetch(apiUrl)
+            .then(res => res.json())
+            .then(data => {
+                const table = document.getElementById("supplierTable");
+                table.innerHTML = "";
+                data.forEach(s => {
+                    table.innerHTML += `
+                        <tr>
+                            <td>${s.id}</td>
+                            <td>${s.supplierName}</td>
+                            <td>${s.contactDetails}</td>
+                            <td>
+                                <button class="delete" onclick="deleteSupplier(${s.id})">Delete</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            });
+    }
+
+    function addSupplier() {
+        const name = document.getElementById("name").value;
+        const contact = document.getElementById("contact").value;
+
+        if (!name || !contact) {
+            alert("Please fill all fields");
+            return;
+        }
+
+        fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                supplierName: name,
+                contactDetails: contact
+            })
+        }).then(() => {
+            document.getElementById("name").value = "";
+            document.getElementById("contact").value = "";
+            loadSuppliers();
+        });
+    }
+
+    function deleteSupplier(id) {
+        fetch(`${apiUrl}/${id}`, { method: "DELETE" })
+            .then(() => loadSuppliers());
+    }
+
+    loadSuppliers();
+</script>
+
+</body>
+</html>
